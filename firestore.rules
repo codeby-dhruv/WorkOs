@@ -1,0 +1,33 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsTask() {
+      return signedIn() && request.auth.uid == resource.data.userId;
+    }
+
+    function createsOwnTask() {
+      return signedIn() && request.auth.uid == request.resource.data.userId;
+    }
+
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == userId;
+    }
+
+    match /tasks/{taskId} {
+      allow read: if true;
+      allow create: if createsOwnTask()
+        && request.resource.data.status in ['pending', 'completed']
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0;
+      allow update: if ownsTask()
+        && request.resource.data.userId == resource.data.userId;
+      allow delete: if ownsTask();
+    }
+  }
+}
