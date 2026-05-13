@@ -5,9 +5,11 @@ type Theme = 'light' | 'dark';
 interface UiState {
   theme: Theme;
   search: string;
+  bottomNavHidden: boolean;
   setTheme: (_theme: Theme) => void;
   toggleTheme: () => void;
   setSearch: (_search: string) => void;
+  setBottomNavHidden: (_hidden: boolean) => void;
 }
 
 const storedTheme = localStorage.getItem('teamflow-theme') as Theme | null;
@@ -17,6 +19,7 @@ const initialTheme =
 export const useUiStore = create<UiState>((set, get) => ({
   theme: initialTheme,
   search: '',
+  bottomNavHidden: false,
   setTheme: (theme) => {
     localStorage.setItem('teamflow-theme', theme);
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -28,7 +31,8 @@ export const useUiStore = create<UiState>((set, get) => ({
     document.documentElement.classList.toggle('dark', next === 'dark');
     set({ theme: next });
   },
-  setSearch: (search) => set({ search })
+  setSearch: (search) => set({ search }),
+  setBottomNavHidden: (bottomNavHidden) => set({ bottomNavHidden })
 }));
 
 document.documentElement.classList.toggle('dark', initialTheme === 'dark');

@@ -16,6 +16,38 @@ export function TaskModal({
   onClose: () => void;
   task?: Task;
 }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-50 flex items-end bg-black/40 px-3 pb-3 backdrop-blur-sm sm:items-center sm:justify-center sm:p-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <motion.div
+            initial={{ y: 40, opacity: 0, scale: 0.98 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 40, opacity: 0, scale: 0.98 }}
+            className="glass-panel max-h-[92vh] w-full overflow-y-auto rounded-3xl p-5 sm:max-w-2xl"
+          >
+            <TaskForm task={task} onClose={onClose} />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function TaskForm({
+  task,
+  onClose,
+  pageMode = false
+}: {
+  task?: Task;
+  onClose: () => void;
+  pageMode?: boolean;
+}) {
   const { profile } = useAuth();
   const [title, setTitle] = useState(task?.title ?? '');
   const [description, setDescription] = useState(task?.description ?? '');
@@ -26,13 +58,12 @@ export function TaskModal({
   const progress = useMemo(() => calculateProgress(subtasks), [subtasks]);
 
   useEffect(() => {
-    if (!open) return;
     setTitle(task?.title ?? '');
     setDescription(task?.description ?? '');
     setSubtasks(task?.subtasks ?? []);
     setImage(undefined);
     setSubtaskText('');
-  }, [open, task]);
+  }, [task]);
 
   const addSubtask = () => {
     if (!subtaskText.trim()) return;
@@ -80,29 +111,19 @@ export function TaskModal({
   };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-end bg-black/40 px-3 pb-3 backdrop-blur-sm sm:items-center sm:justify-center sm:p-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <motion.form
-            onSubmit={handleSubmit}
-            initial={{ y: 40, opacity: 0, scale: 0.98 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 40, opacity: 0, scale: 0.98 }}
-            className="glass-panel max-h-[92vh] w-full overflow-y-auto rounded-3xl p-5 sm:max-w-2xl"
-          >
+          <form onSubmit={handleSubmit}>
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold">{task ? 'Edit Task' : 'New Task'}</h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">Updates sync across the team instantly</p>
+                {!pageMode && (
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">Updates sync across the team instantly</p>
+                )}
               </div>
-              <button type="button" className="icon-button" onClick={onClose} aria-label="Close">
-                <X className="h-5 w-5" />
-              </button>
+              {!pageMode && (
+                <button type="button" className="icon-button" onClick={onClose} aria-label="Close">
+                  <X className="h-5 w-5" />
+                </button>
+              )}
             </div>
 
             <div className="space-y-4">
@@ -178,9 +199,6 @@ export function TaskModal({
               {saving ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
               {task ? 'Save Changes' : 'Add Task'}
             </button>
-          </motion.form>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </form>
   );
 }

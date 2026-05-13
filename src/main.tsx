@@ -4,12 +4,14 @@ import { RouterProvider } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { router } from './router';
 import { AuthProvider } from './providers/AuthProvider';
+import { PwaUpdatePrompt } from './components/common/PwaUpdatePrompt';
 import './styles/index.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <AuthProvider>
       <RouterProvider router={router} />
+      <PwaUpdatePrompt />
       <Toaster
         position="top-center"
         toastOptions={{

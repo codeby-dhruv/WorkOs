@@ -31,3 +31,46 @@ export interface Task {
   subtasks: Subtask[];
   completedPercentage: number;
 }
+
+export type ChatThreadKind = 'community' | 'direct';
+export type ChatReactionEmoji = '❤️' | '✅' | '⚡' | '👍' | '⭐';
+
+export interface ChatReplyReference {
+  messageId: string;
+  senderId: string;
+  senderName: string;
+  text: string;
+}
+
+export interface ChatMessage {
+  messageId: string;
+  clientMessageId?: string;
+  threadId: string;
+  threadKind: ChatThreadKind;
+  senderId: string;
+  senderName: string;
+  senderImage?: string;
+  text: string;
+  replyTo?: ChatReplyReference;
+  reactions?: Partial<Record<ChatReactionEmoji, string[]>>;
+  createdAt: Timestamp;
+}
+
+export interface DirectChat {
+  chatId: string;
+  participants: string[];
+  participantNames: Record<string, string>;
+  participantImages: Record<string, string>;
+  lastMessage?: string;
+  lastMessageAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface TypingStatus {
+  id: string;
+  threadId: string;
+  userId: string;
+  userName: string;
+  isTyping: boolean;
+  updatedAt?: Timestamp;
+}

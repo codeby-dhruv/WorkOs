@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Clock3, MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
@@ -71,11 +70,7 @@ export function TaskCard({
           onClick={() => setMenuOpen(false)}
         />
       )}
-      <motion.article
-        layout
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -12 }}
+      <article
         className={`glass-panel relative overflow-visible rounded-[1.35rem] sm:rounded-3xl ${menuOpen ? 'z-40' : ''}`}
       >
         <div className="rounded-[1.35rem] p-3 sm:rounded-3xl sm:p-5">
@@ -120,12 +115,8 @@ export function TaskCard({
                       <MoreVertical className="h-4 w-4" />
                     </button>
                   )}
-                  <AnimatePresence>
                     {menuOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.96, y: -4 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96, y: -4 }}
+                      <div
                         className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-zinc-900"
                         onClick={(event) => event.stopPropagation()}
                       >
@@ -158,9 +149,8 @@ export function TaskCard({
                           <Trash2 className="h-4 w-4" />
                           Delete task
                         </button>
-                      </motion.div>
+                      </div>
                     )}
-                  </AnimatePresence>
               </div>
             </div>
 
@@ -194,7 +184,7 @@ export function TaskCard({
                     {task.subtasks.map((subtask) => (
                       <label
                         key={subtask.id}
-                        className={`flex items-center gap-2 rounded-2xl bg-white/55 px-3 py-2 text-sm dark:bg-white/5 ${
+                        className={`flex items-start gap-2 rounded-2xl bg-white/55 px-3 py-2 text-sm dark:bg-white/5 ${
                           isOwner ? 'cursor-pointer' : 'cursor-default'
                         }`}
                       >
@@ -205,14 +195,14 @@ export function TaskCard({
                           onChange={(event) => handleSubtaskToggle(subtask.id, event.target.checked)}
                           className="sr-only"
                         />
-                        <span className={`flex h-5 w-5 items-center justify-center rounded-full border transition ${
+                        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${
                           subtask.completed
                             ? 'border-chat-mint bg-chat-mint text-white'
                             : 'border-zinc-300 dark:border-white/20'
                         }`}>
                           {subtask.completed && <Check className="h-3 w-3" />}
                         </span>
-                        <span className={subtask.completed ? 'text-zinc-400 line-through' : ''}>{subtask.title}</span>
+                        <span className="break-words">{subtask.title}</span>
                       </label>
                     ))}
                   </div>
@@ -220,7 +210,7 @@ export function TaskCard({
               )}
           </div>
         </div>
-      </motion.article>
+      </article>
       <TaskModal task={task} open={editing} onClose={() => setEditing(false)} />
     </>
   );
